@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>ひらがなどうぶつえん</title>
+<meta name="claude:search" content="ひらがなを覚える子ども向けの練習アプリ。書き順に沿って指でなぞる、音を聞いて字を選ぶ、絵を見て単語の空いた字を選ぶ、の3つの遊びがある。正解でポイントが貯まり、動物園のレベルが上がって動物が増え、図鑑に残る。保護者向けの記録画面付き。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ひらがな">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{color-scheme:light;--grass:#d6edA5;--deep:#2f6b2a;--wood:#7a431e;--ink:#43260f;--sun:#ffc92e;--hot:#e4511f;--card:#fffdf4;--sky:#bfe5fb}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--grass);color:var(--ink);font:700 18px/1.5 "Hiragino Maru Gothic ProN","Kosugi Maru","Noto Sans CJK JP",sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;padding:0}
+button:focus-visible,textarea:focus-visible{outline:4px solid #1769c2;outline-offset:3px}
+.view{display:none;min-height:100dvh;flex-direction:column}.view.on{display:flex}
+.big{background:var(--hot);color:#fff;font-size:30px;border-radius:24px;padding:16px 44px;box-shadow:0 6px 0 #a93510}
+.big:active{transform:translateY(5px);box-shadow:0 1px 0 #a93510}
+.plain{background:var(--card);border-radius:18px;padding:10px 22px;box-shadow:0 4px 0 #a9c46f}
+.kana{display:block;width:100%;height:100%;fill:none;stroke:var(--ink);stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<main id="home" class="view on">
+<style>
+.zoo{position:relative;width:100%;max-width:1240px;margin:0 auto;aspect-ratio:1446/428;overflow:hidden;background:var(--sky)}
+.zoo img{width:100%;height:100%;object-fit:cover;display:block}
+.sign{position:absolute;left:2.4%;top:3.2%;width:19.4%;height:33.5%;background:var(--wood);border:clamp(2px,.5vw,6px) solid #4f2a10;border-radius:clamp(6px,1.4vw,18px);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;font-size:clamp(12px,2.5vw,31px)}
+.sign small{font-size:.58em;color:var(--sun)}
+.homebody{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,2.4vh,24px);padding:16px;max-width:900px;width:100%;margin:0 auto}
+.next{width:100%;max-width:560px;text-align:center}
+.bar{height:22px;border-radius:99px;background:#fff;overflow:hidden;border:3px solid var(--deep)}.bar i{display:block;height:100%;background:var(--sun);width:0;transition:width .8s}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:100%;max-width:640px}
+.modes button{background:var(--card);border-radius:20px;padding:10px 6px;box-shadow:0 5px 0 #a9c46f;display:flex;flex-direction:column;align-items:center;gap:4px}
+.modes svg,.modes .ic{width:52px;height:52px;font-size:40px;line-height:52px}
+.foot{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.rows{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.rows span{width:42px;height:42px;border-radius:12px;background:var(--card);padding:5px}.rows .lock{opacity:.35}.rows .now{outline:4px solid var(--hot)}
+</style>
+<div class="zoo"><img id="zooimg" alt="どうぶつえん"><div class="sign"><span id="lv"></span><small id="pt"></small></div></div>
+<div class="homebody">
+<div class="next"><div id="nexttxt"></div><div class="bar"><i id="nextbar"></i></div></div>
+<button class="big" id="go">はじめる</button>
+<div class="modes">
+<button data-mode="t"><svg viewBox="0 0 60 60" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M40 8L18 30L40 52" stroke="#cdbb97" stroke-width="9"/><path d="M40 8L18 30L25 37" stroke="#e4511f" stroke-width="9"/></svg>なぞる</button>
+<button data-mode="l"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M8 22H20L34 10V50L20 38H8Z" fill="#2f6b2a"/><path d="M41 21Q48 30 41 39M48 14Q60 30 48 46" fill="none" stroke="#2f6b2a" stroke-width="5" stroke-linecap="round"/></svg>きく</button>
+<button data-mode="w"><span class="ic" aria-hidden="true">🍎</span>ことば</button>
+</div>
+<div class="rows" id="rows" aria-label="れんしゅうできる ぎょう"></div>
+<div class="foot"><button class="plain" id="zukanBtn">ずかん</button><button class="plain" id="sndBtn" aria-pressed="true">おと あり</button><button class="plain" id="parentBtn">おうちのひと</button></div>
+<div id="hold" aria-live="polite" style="font-size:14px;min-height:21px"></div>
+</div></main>
+
+<main id="play" class="view">
+<style>
+#play{background:var(--sky)}
+.top{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;gap:12px}
+.dots{display:flex;gap:10px}.dots i{width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--deep)}.dots i.done{background:var(--sun)}
+.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,3vh,28px);padding:8px 16px 24px}
+.pad{width:min(88vw,60dvh,560px);aspect-ratio:1;background:var(--card);border-radius:28px;border:5px solid var(--wood);touch-action:none}
+.pad svg{width:100%;height:100%;display:block;touch-action:none;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.spk{width:120px;height:120px;border-radius:50%;background:var(--deep);display:grid;place-items:center;box-shadow:0 6px 0 #1b4418}.spk svg{width:70px}
+.spk.small{width:72px;height:72px}.spk.small svg{width:42px}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;width:100%;max-width:560px}
+.opts button{aspect-ratio:1;background:var(--card);border-radius:24px;padding:12%;box-shadow:0 6px 0 #7fb3cf}
+.opts .no{opacity:.25}.opts .yes{background:var(--sun);animation:pop .45s}
+@keyframes pop{40%{transform:scale(1.14)}}
+.pic{font-size:clamp(84px,18vh,150px);line-height:1.15}
+.word{display:flex;gap:8px;justify-content:center;width:100%}.word span{width:clamp(48px,13vw,84px);aspect-ratio:1;border-radius:16px;padding:6px}
+.word .hole{border:4px dashed var(--hot);background:#fff}.word .fill{border-style:solid;background:var(--sun);animation:pop .45s}
+.msg{font-size:26px;min-height:39px}
+</style>
+<div class="top"><button class="plain" id="quit">やめる</button><div class="dots" id="dots"></div><div id="ppt"></div></div>
+<div class="stage" id="stage"></div>
+</main>
+
+<main id="end" class="view">
+<style>
+#end{background:var(--grass)}
+.new{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}.new figure{margin:0;text-align:center;animation:pop .6s}.new img{width:clamp(96px,20vw,170px);border-radius:24px;border:5px solid var(--sun);display:block}
+.flash{animation:fl 1.2s}@keyframes fl{0%,30%{filter:brightness(3)}}
+</style>
+<div class="zoo"><img id="endimg" alt="どうぶつえん"><div class="sign"><span id="elv"></span><small id="ept"></small></div></div>
+<div class="homebody"><div style="font-size:32px;text-align:center" id="endtitle"></div><div class="new" id="newani"></div>
+<div class="next"><div id="endnext"></div><div class="bar"><i id="endbar"></i></div></div>
+<div class="foot"><button class="big" id="again">もういちど</button><button class="plain" id="toHome">おわり</button></div></div>
+</main>
+
+<main id="zukan" class="view">
+<style>
+.zk{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:14px;padding:8px 16px 32px;max-width:1000px;margin:0 auto;width:100%}
+.zk button{background:var(--card);border-radius:20px;padding:8px;font-size:16px}.zk img{width:100%;border-radius:14px;display:block;aspect-ratio:1}.zk .q img{filter:brightness(0) opacity(.18)}
+</style>
+<div class="top"><button class="plain" data-home>もどる</button><span style="font-size:24px">どうぶつずかん</span><span id="zc"></span></div><div class="zk" id="zk"></div></main>
+
+<main id="parent" class="view">
+<style>
+#parent{background:#fffdf4;font-weight:400;font-size:16px;-webkit-user-select:text;user-select:text}
+.pp{max-width:860px;width:100%;margin:0 auto;padding:0 16px 48px}.pp h2{font-size:20px;margin:32px 0 8px}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.nums b{display:block;font-size:clamp(22px,5vw,34px);line-height:1.2}
+.bars{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;align-items:end;height:150px}.bars div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:13px}.bars i{display:block;width:100%;background:var(--deep);border-radius:5px 5px 0 0}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;max-width:460px}.grid button{border-radius:12px;padding:6px;background:#ece7d8;display:flex;align-items:center;gap:4px;font-size:13px}.grid svg{width:36px;flex:none}.grid .ok{background:#bfe3a0}.grid .mid{background:#ffe08a}.grid .bad{background:#ffbfa6}
+#parent .plain{background:#ece7d8;box-shadow:none;font-weight:700}
+textarea{width:100%;height:72px;font-size:16px;border:2px solid #b9ab8a;border-radius:10px;padding:8px;background:#fff;color:var(--ink)}
+.previews{display:flex;gap:6px;flex-wrap:wrap}.previews button{width:48px;background:#ece7d8;border-radius:10px;font-weight:700}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:6px 4px;border-bottom:1px solid #ddd3b8}
+</style>
+<div class="top"><button class="plain" data-home>もどる</button><strong>おうちのひと</strong><span style="width:80px"></span></div>
+<div class="pp">
+<div class="nums" id="nums"></div>
+<h2>最近14日の練習（問題数）</h2><div class="bars" id="bars"></div>
+<h2>文字ごとの記録</h2><p style="margin:0 0 8px">緑：おぼえた　黄：練習中　赤：まちがいが多い　灰：まだ<br>押すと読み上げの声を確認できます。</p><div class="grid" id="grid"></div><p id="heard" aria-live="polite" style="min-height:24px"></p>
+<h2>やったログ</h2><div id="log"></div>
+<h2>すすみ方</h2><p id="rowtxt" style="margin:0 0 8px"></p><button class="plain" id="unlock">次の行を先に開ける</button>
+<h2>声</h2><p id="voice" style="margin:0"></p>
+<h2>動物園の見本（記録は変わりません）</h2><div class="previews" id="previews"></div><div class="zoo" id="pvbox" style="margin-top:8px;display:none"><img id="pv" alt="見本"><div class="sign"><span id="pvl"></span></div></div>
+<h2>記録の控え</h2><p style="margin:0 0 8px">この文字をメモアプリなどに保存しておくと、記録が消えたときや端末を替えたときに戻せます。</p>
+<textarea id="bk" aria-label="記録の控え"></textarea><div class="foot" style="justify-content:flex-start;margin-top:8px"><button class="plain" id="mk">控えを作る</button><button class="plain" id="rs">控えから戻す</button></div><p id="bkmsg" aria-live="polite"></p>
+<p style="font-size:13px">文字の形と書き順：<a href="https://kanjivg.tagaini.net/">KanjiVG</a>（© Ulrich Apel、CC BY-SA 3.0）</p>
+</div></main>
+
+<script src="kana.js"></script><script src="app.js"></script>
+</body></html>

@@ -1,0 +1,21 @@
+{
+ "name": "ひらがなどうぶつえん",
+ "short_name": "ひらがな",
+ "start_url": "./index.html",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#d6edA5",
+ "theme_color": "#d6edA5",
+ "icons": [
+  {
+   "src": "icon-180.png",
+   "sizes": "180x180",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}
