@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="かけざんGP">
+<meta name="theme-color" content="#f3f1ec">
+<title>かけざんGP</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="claude:search" content="子ども向けの掛け算練習ゲーム。段を選んで1分間のタイムアタックに挑戦し、数字ボタンで答えると自動で判定される。正解でポイントが貯まり、黒いスポーツカーの写真が4段階に進化し、ガレージでネオンやライトやマフラーの炎を選べる。保護者向けの成績グラフ付き。">
+<meta name="color-scheme" content="light">
+<style>
+:root{
+  --bg:#f3f1ec; --card:#ffffff; --ink:#1b1b1f; --sub:#6b6b73; --line:#e3e0d8;
+  --red:#e0313f; --red-d:#b51f2c; --yellow:#ffc531; --green:#1f9d55; --blue:#2f7de1;
+  --radius:16px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
+  font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Rounded Mplus 1c","Noto Sans JP",system-ui,sans-serif;
+  touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;border:none;background:none;cursor:pointer;touch-action:manipulation}
+.app{max-width:560px;margin:0 auto;min-height:100%;padding:max(14px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column}
+.screen{display:none;flex:1;flex-direction:column;gap:12px}
+.screen.on{display:flex}
+.row{display:flex;align-items:center;gap:8px}
+.between{justify-content:space-between}
+.card{background:var(--card);border-radius:var(--radius);padding:14px;border:1px solid var(--line)}
+.pill{background:#1b1b1f;color:#fff;border-radius:999px;padding:6px 12px;font-weight:700;font-size:15px}
+.pill.y{background:var(--yellow);color:#3b2a00}
+.h1{font-size:20px;font-weight:800;margin:0}
+.sub{color:var(--sub);font-size:13px}
+.btn{border-radius:14px;padding:14px;font-weight:800;font-size:18px;background:#fff;border:2px solid var(--ink);text-align:center}
+.btn.main{background:var(--red);border-color:var(--red-d);color:#fff;font-size:22px;padding:18px;box-shadow:0 5px 0 var(--red-d)}
+.btn.main:active{transform:translateY(4px);box-shadow:0 1px 0 var(--red-d)}
+.btn.small{font-size:14px;padding:10px 12px;border-width:1.5px}
+.iconbtn{width:40px;height:40px;border-radius:12px;background:#fff;border:1px solid var(--line);font-size:18px;display:flex;align-items:center;justify-content:center}
+.stage{position:relative;background:linear-gradient(#dfe7ee,#eef2f5 62%,#c9cdd2 62%,#b9bec4);border-radius:var(--radius);overflow:hidden;border:1px solid var(--line)}
+.stage{background:#15161a}
+.photo{position:relative;line-height:0}.photo img{display:block;width:100%;height:auto}.photo svg{position:absolute;inset:0;width:100%;height:100%}
+.stage .lv{position:absolute;left:10px;top:10px;z-index:2;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.25)}
+.bob{animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+.flame{animation:flick .12s steps(2) infinite}
+@keyframes flick{0%{opacity:1}100%{opacity:.55}}
+.bar{height:12px;background:#e9e6de;border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--yellow);border-radius:99px;transition:width .6s}
+.tables{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.tables button{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:10px 0;font-weight:800;font-size:18px}
+.tables button.sel{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tables button.all{grid-column:span 2;font-size:15px}
+.best{font-size:10px;display:block;font-weight:600;color:var(--sub);margin-top:1px}
+.tables button.sel .best{color:#ccc}
+/* play */
+.timer{height:16px;background:#e9e6de;border-radius:99px;overflow:hidden}
+.timer>i{display:block;height:100%;background:var(--green);width:100%}
+.timer.hurry>i{background:var(--red)}
+.q{font-size:56px;font-weight:800;text-align:center;letter-spacing:2px;margin-top:6px}
+.ans{font-size:46px;font-weight:800;text-align:center;min-height:64px;border-bottom:3px solid var(--ink);margin:0 22%;line-height:64px}
+.ans.ok{color:var(--green)} .ans.ng{color:var(--red)}
+.fix{text-align:center;font-weight:800;color:var(--red);min-height:24px;font-size:18px}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:auto}
+.pad button{background:#fff;border:1.5px solid var(--line);border-radius:14px;font-size:30px;font-weight:800;padding:14px 0;box-shadow:0 3px 0 #d9d5cb}
+.pad button:active{transform:translateY(3px);box-shadow:none}
+.pad .ok{background:var(--ink);color:#fff;border-color:var(--ink);font-size:24px}
+.pad button[data-k="0"]{grid-column:span 2}
+.pad .del{font-size:18px}
+.count{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:120px;font-weight:900;color:var(--red);background:rgba(243,241,236,.92);z-index:5}
+/* result */
+.big{font-size:64px;font-weight:900;text-align:center;line-height:1}
+.tag{display:inline-block;background:var(--yellow);color:#3b2a00;border-radius:8px;padding:3px 8px;font-weight:800;font-size:13px}
+.miss{display:flex;flex-wrap:wrap;gap:6px}
+.miss span{background:#fde8ea;color:var(--red-d);border-radius:8px;padding:4px 8px;font-weight:800}
+.newpart{display:flex;align-items:center;gap:10px;background:#fff7dc;border:1.5px solid var(--yellow);border-radius:12px;padding:10px;font-weight:800}
+/* garage */
+.cats{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.cats button{white-space:nowrap;background:#fff;border:1.5px solid var(--line);border-radius:99px;padding:8px 12px;font-weight:800;font-size:14px}
+.cats button.sel{background:var(--ink);color:#fff;border-color:var(--ink)}
+.parts{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.part{background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px;text-align:left;display:flex;align-items:center;gap:10px}
+.part .sw{width:34px;height:34px;border-radius:10px;flex:none;border:1px solid rgba(0,0,0,.15)}
+.part b{display:block;font-size:15px}
+.part small{color:var(--sub);font-size:12px}
+.part.eq{border-color:var(--red);background:#fff2f3}
+.part.lock{opacity:.5}
+/* parent */
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.metric{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px}
+.metric b{display:block;font-size:22px}
+.metric span{font-size:12px;color:var(--sub)}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t td{padding:6px 4px;border-bottom:1px solid var(--line)}
+table.t td:last-child{text-align:right;font-weight:800}
+input.name{font:inherit;font-size:16px;padding:10px;border-radius:10px;border:1.5px solid var(--line);width:100%;-webkit-user-select:text;user-select:text}
+/* overlay */
+.ov{position:fixed;inset:0;background:rgba(10,10,14,.9);z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;color:#fff;padding:24px;text-align:center}
+.ov.on{display:flex}
+.ov .car{width:min(94vw,620px);border-radius:14px;overflow:hidden}
+.ov h2{font-size:34px;margin:10px 0 4px;color:var(--yellow)}
+.shake{animation:shake .08s linear infinite}
+@keyframes shake{0%{transform:translate(0,0)}25%{transform:translate(2px,-1px)}50%{transform:translate(-2px,1px)}75%{transform:translate(1px,2px)}}
+.flash{position:fixed;inset:0;background:#fff;z-index:21;opacity:0;pointer-events:none}
+.flash.go{animation:fl .7s ease-out}
+@keyframes fl{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
+.pop{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+.hold{position:relative;overflow:hidden}
+.hold i{position:absolute;left:0;bottom:0;height:3px;background:var(--red);width:0}
+.hold.pressing i{width:100%;transition:width 1.5s linear}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- HOME -->
+<section class="screen on" id="home">
+  <div class="row between">
+    <div>
+      <p class="h1" id="carTitle">きみの くるま</p>
+      <div class="sub" id="daily">きょうの ボーナス：まだ</div>
+    </div>
+    <div class="row">
+      <span class="pill y" id="pts">0 pt</span>
+      <button class="iconbtn" id="soundBtn" aria-label="おと">🔊</button>
+    </div>
+  </div>
+  <div class="stage" id="homeStage"></div>
+  <div class="card">
+    <div class="row between" style="margin-bottom:6px"><b id="nextLabel">つぎの パーツ</b><span class="sub" id="nextLeft"></span></div>
+    <div class="bar"><i id="nextBar" style="width:0"></i></div>
+  </div>
+  <div>
+    <div class="row between" style="margin-bottom:6px"><b>だん を えらぶ</b><span class="sub">1ぷんで なんもん とけるかな？</span></div>
+    <div class="tables" id="tables"></div>
+  </div>
+  <button class="btn main" id="startBtn">1ぷん ちょうせん！</button>
+  <div class="row" style="gap:8px">
+    <button class="btn small" style="flex:1" id="garageBtn">🔧 ガレージ</button>
+    <button class="btn small hold" style="flex:1" id="parentBtn">おうちのひと<br><span style="font-size:11px;font-weight:600">（ながおし）</span><i></i></button>
+  </div>
+</section>
+
+<!-- PLAY -->
+<section class="screen" id="play" style="position:relative">
+  <div class="row between">
+    <button class="btn small" id="quitBtn">やめる</button>
+    <b id="playTable"></b>
+    <span class="pill" id="playScore">せいかい 0</span>
+  </div>
+  <div class="timer" id="timer"><i id="timerBar"></i></div>
+  <div class="row between sub"><span id="timeLeft">60</span><span>びょう</span></div>
+  <div class="q" id="question">7 × 8 =</div>
+  <div class="ans" id="answer"></div>
+  <div class="fix" id="fix"></div>
+  <div class="pad" id="pad"></div>
+  <div class="count" id="count" style="display:none">3</div>
+</section>
+
+<!-- RESULT -->
+<section class="screen" id="result">
+  <div class="sub" style="text-align:center" id="resTable"></div>
+  <div class="big" id="resScore">0 もん</div>
+  <div style="text-align:center" id="resBest"></div>
+  <div class="card" id="resPts"></div>
+  <div id="resParts" style="display:flex;flex-direction:column;gap:8px"></div>
+  <div class="card" id="resMissCard">
+    <b>まちがえた もんだい</b>
+    <div class="sub" style="margin:2px 0 8px">つぎから おおめに でるよ</div>
+    <div class="miss" id="resMiss"></div>
+  </div>
+  <div class="row" style="margin-top:auto;gap:8px">
+    <button class="btn" style="flex:1" id="againBtn">もういちど</button>
+    <button class="btn" style="flex:1" id="homeBtn">くるま を みる</button>
+  </div>
+</section>
+
+<!-- GARAGE -->
+<section class="screen" id="garage">
+  <div class="row between">
+    <button class="btn small" id="garageBack">← もどる</button>
+    <b>ガレージ</b>
+    <span class="pill y" id="gPts">0 pt</span>
+  </div>
+  <div class="stage" id="garageStage"></div>
+  <div class="cats" id="cats"></div>
+  <div class="parts" id="parts"></div>
+  <div class="card sub" id="evoList"></div>
+</section>
+
+<!-- PARENT -->
+<section class="screen" id="parent">
+  <div class="row between">
+    <button class="btn small" id="parentBack">← もどる</button>
+    <b>おうちのひと</b>
+    <span></span>
+  </div>
+  <div class="metrics" id="metrics"></div>
+  <div class="card">
+    <b>まいにちの せいかい数（14日）</b>
+    <div id="chart" style="margin-top:8px"></div>
+  </div>
+  <div class="card">
+    <b>だんごとの じこベスト（1ぷん）</b>
+    <table class="t" id="bestTable" style="margin-top:6px"></table>
+  </div>
+  <div class="card">
+    <b>にがてな もんだい</b>
+    <div class="sub" style="margin:2px 0 6px">まちがえた回数（これまで）</div>
+    <table class="t" id="weakTable"></table>
+  </div>
+  <div class="card">
+    <b>バックアップ（データの ひかえ）</b>
+    <div class="sub" style="margin:2px 0 8px">ポイント・車・成績を文字にして控えます。iPadを買い替えたときや、データが消えたときに「読み込む」で元に戻せます。週に1回ほど、コピーしてメモアプリなどに貼っておくと安心です。</div>
+    <div class="row" style="gap:8px;flex-wrap:wrap">
+      <button class="btn small" id="bkCopy">ひかえを コピー</button>
+      <button class="btn small" id="bkShow">読み込む</button>
+    </div>
+    <div class="sub" id="bkMsg" style="margin-top:6px;min-height:18px"></div>
+    <div id="bkArea" style="display:none;margin-top:6px">
+      <textarea class="name" id="bkText" rows="4" placeholder="ひかえの文字を ここに 貼りつけ" style="resize:vertical"></textarea>
+      <div class="row" style="gap:8px;margin-top:6px"><button class="btn small" id="bkLoad" style="border-color:var(--red);color:var(--red)">この ひかえで 上書きする</button><button class="btn small" id="bkCancel">やめる</button></div>
+    </div>
+  </div>
+  <div class="card">
+    <b>なまえ</b>
+    <div class="sub" style="margin:2px 0 6px">画面の「◯◯の くるま」に出ます。この端末の中だけに保存されます。</div>
+    <input class="name" id="nameInput" maxlength="10" placeholder="なまえ">
+  </div>
+</section>
+
+</div>
+
+<div class="ov" id="evo">
+  <div class="sub" style="color:#bbb" id="evoSub">…あれ？ くるまの ようすが…</div>
+  <div class="car" id="evoCar"></div>
+  <h2 id="evoTitle"></h2>
+  <div id="evoText"></div>
+  <button class="btn" style="margin-top:20px;background:var(--yellow);border-color:var(--yellow);color:#3b2a00;display:none" id="evoOk">やったー！</button>
+</div>
+<div class="flash" id="flash"></div>
+
+<script>
+"use strict";
+/* ========== data ========== */
+const KEY = "kakezanGP.v1";
+const PT_PER_CORRECT = 3, DAILY_BONUS = 30, BEST_BONUS = 20, ROUND_SEC = 60;
+
+const STAGES = [
+  {lv:1, at:0,    name:"スポーツ"},
+  {lv:2, at:800,  name:"チューンド"},
+  {lv:3, at:2000, name:"レーシング"},
+  {lv:4, at:4000, name:"スーパーカー"}
+];
+const CATS = [
+  {id:"color",   name:"カラー"},
+  {id:"glow",    name:"ネオン"},
+  {id:"light",   name:"ライト"},
+  {id:"exhaust", name:"マフラー"}
+];
+const PARTS = [
+  {id:"color_black",  cat:"color", name:"ブラック", at:0,    color:"#141414"},
+  {id:"color_blue",   cat:"color", name:"ブルー",   at:250,  color:"#1f3f9a"},
+  {id:"color_red",    cat:"color", name:"レッド",   at:600,  color:"#b3121f"},
+  {id:"color_white",  cat:"color", name:"ホワイト", at:1100, color:"#f2f2f2"},
+  {id:"color_green",  cat:"color", name:"グリーン", at:1600, color:"#123d2a"},
+  {id:"color_yellow", cat:"color", name:"イエロー", at:2400, color:"#f4c20d"},
+  {id:"glow_none",   cat:"glow", name:"なし",     at:0,    color:"#555"},
+  {id:"glow_blue",   cat:"glow", name:"ブルー",   at:150,  color:"#2f8cff"},
+  {id:"glow_red",    cat:"glow", name:"レッド",   at:450,  color:"#ff2a3a"},
+  {id:"glow_purple", cat:"glow", name:"パープル", at:1000, color:"#a04dff"},
+  {id:"glow_green",  cat:"glow", name:"グリーン", at:1700, color:"#2be38a"},
+  {id:"glow_gold",   cat:"glow", name:"ゴールド", at:2800, color:"#ffc531"},
+  {id:"light_normal", cat:"light", name:"ノーマル",   at:0,    color:"#f4f1e0"},
+  {id:"light_blue",   cat:"light", name:"LEDブルー",  at:300,  color:"#6fd0ff"},
+  {id:"light_yellow", cat:"light", name:"イエロー",   at:1300, color:"#ffd84a"},
+  {id:"light_purple", cat:"light", name:"パープル",   at:2300, color:"#c58bff"},
+  {id:"exhaust_normal", cat:"exhaust", name:"ノーマル",       at:0,    color:"#8a8a8a"},
+  {id:"exhaust_flame",  cat:"exhaust", name:"ファイヤー",     at:700,  color:"#ff7a1a"},
+  {id:"exhaust_blue",   cat:"exhaust", name:"ブルーファイヤー", at:3400, color:"#3aa8ff"}
+];
+const PART = Object.fromEntries(PARTS.map(p=>[p.id,p]));
+
+function today(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+
+function defaultState(){
+  return {
+    name:"", points:0, lifetime:0, sound:true, table:7, lastBonus:"",
+    best:{}, miss:{}, wrongTotal:{}, history:[],
+    cars:[{id:"car1", model:"sports", xp:0, body:"#141414",
+      equip:{color:"color_black",glow:"glow_none",light:"light_normal",exhaust:"exhaust_normal"}}],
+    activeCar:0, seenStage:1
+  };
+}
+const MODELS=[
+  {id:"sports",  name:"スポーツカー",       at:0,    colors:["black","blue","red","white","green","yellow"]},
+  {id:"suv",     name:"シティSUV",          at:1500, colors:["red","white","yellow"]},
+  {id:"offroad", name:"アドベンチャーSUV",  at:3000, colors:["red","white","yellow"]},
+  {id:"truck",   name:"ピックアップ",       at:4500, colors:["red","white","yellow"]},
+  {id:"raptor",  name:"モンスタートラック", at:6000, colors:["red","white","yellow"]}
+];
+const MODEL=Object.fromEntries(MODELS.map(m=>[m.id,m]));
+function newCar(mid){ const m=MODEL[mid]; return {id:mid, model:mid, xp:0, equip:{color:"color_"+m.colors[0],glow:"glow_none",light:"light_normal",exhaust:"exhaust_normal"}}; }
+function migrate(st){
+  st.cars=Array.isArray(st.cars)&&st.cars.length?st.cars:[newCar("sports")];
+  for(const cr of st.cars){ if(!cr.model) cr.model="sports"; if(typeof cr.xp!=="number") cr.xp = cr.model==="sports" ? (st.lifetime||0) : 0; }
+  for(const m of MODELS) if((st.lifetime||0)>=m.at && !st.cars.some(c=>c.model===m.id)) st.cars.push(newCar(m.id));
+  if(!(st.activeCar>=0 && st.activeCar<st.cars.length)) st.activeCar=0;
+  return st;
+}
+let S = migrate(load());
+for(const cr of S.cars){ cr.equip=cr.equip||{}; for(const ct of ["color","glow","light","exhaust"]){ const id=cr.equip[ct]; if(!id||!PART[id]) cr.equip[ct]=PARTS.find(p=>p.cat===ct&&p.at===0).id; } if(cr.equip.light==="light_led") cr.equip.light="light_blue"; const cl=cr.equip.color.replace("color_",""); if(!MODEL[cr.model].colors.includes(cl)) cr.equip.color="color_"+MODEL[cr.model].colors[0]; }
+save();
+function load(){
+  try{ const raw=localStorage.getItem(KEY); if(raw){ const s=JSON.parse(raw); return Object.assign(defaultState(), s); } }catch(e){}
+  return defaultState();
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+const car = ()=>S.cars[S.activeCar];
+const stageOf = pts => { let s=STAGES[0]; for(const x of STAGES) if(pts>=x.at) s=x; return s; };
+const unlocked = id => S.lifetime >= (PART[id].cat==="color" && car().model!=="sports" ? 0 : PART[id].at);
+const carStage = (c=car()) => stageOf(c.xp||0);
+
+/* ========== sound ========== */
+let AC=null;
+function ac(){ if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(AC&&AC.state==="suspended") AC.resume(); return AC; }
+function tone(f,dur,type="sine",vol=.18,delay=0,slideTo){
+  if(!S.sound) return; const a=ac(); if(!a) return;
+  const t=a.currentTime+delay, o=a.createOscillator(), g=a.createGain();
+  o.type=type; o.frequency.setValueAtTime(f,t); if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
+  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+.01); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t+dur+.02);
+}
+const SFX={
+  key:()=>tone(600,.04,"triangle",.07),
+  ok:()=>{tone(880,.09,"triangle",.16);tone(1320,.14,"triangle",.16,.07);},
+  ng:()=>{tone(220,.22,"square",.08,0,150);},
+  tick:()=>tone(1050,.05,"square",.06),
+  go:()=>{tone(660,.12,"square",.1);},
+  start:()=>{tone(990,.35,"square",.12);},
+  end:()=>{tone(784,.15,"square",.1);tone(523,.3,"square",.1,.15);},
+  unlock:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.18,"triangle",.15,i*.09));},
+  engine:()=>{tone(70,1.2,"sawtooth",.12,0,240);tone(90,1.2,"sawtooth",.06,.05,300);},
+  evolve:()=>{tone(200,1.6,"sawtooth",.08,0,1600);[784,988,1175,1568].forEach((f,i)=>tone(f,.25,"triangle",.16,1.7+i*.12));}
+};
+
+/* ========== car drawing ========== */
+// photo coordinates per stage (in 887x443 image space)
+const SPOT={1:{ex:[52,297],hl:[792,250],gy:348},2:{ex:[58,293],hl:[796,252],gy:350},3:{ex:[40,276],hl:[792,238],gy:352},4:{ex:[42,277],hl:[802,238],gy:350}};
+const SPOT_B={1:{ex:[48,282],hl:[838,244],gy:350},2:{ex:[52,282],hl:[838,246],gy:350},3:{ex:[46,282],hl:[840,246],gy:350},4:{ex:[46,282],hl:[840,246],gy:350}};
+const SHAPE_B=["red","white","yellow"];
+const SPOT_M={suv:{ex:[96,330],hl:[766,250],gy:376},offroad:{ex:[92,326],hl:[772,270],gy:392},truck:{ex:[62,328],hl:[772,254],gy:384},raptor:{ex:[70,332],hl:[792,268],gy:390}};
+function carSVG(c, lv, opts={}){
+  const md=c.model||"sports", col=(e0=>e0.color||"color_black")(c.equip).replace("color_",""); const e=c.equip, P=md!=="sports"?SPOT_M[md]:(SHAPE_B.includes(col)?SPOT_B:SPOT)[lv], u=opts.uid||"c", GL=PART[e.glow], LI=PART[e.light], EX=PART[e.exhaust];
+  let o=`<svg viewBox="0 0 887 443" preserveAspectRatio="none" aria-hidden="true"><defs>
+   <filter id="b${u}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+   <filter id="s${u}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+   <radialGradient id="h${u}"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="${LI.color}"/><stop offset="1" stop-color="${LI.color}" stop-opacity="0"/></radialGradient>
+   <linearGradient id="bm${u}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${LI.color}" stop-opacity=".55"/><stop offset="1" stop-color="${LI.color}" stop-opacity="0"/></linearGradient></defs>`;
+  if(e.glow!=="glow_none"){
+    o+=`<g style="mix-blend-mode:screen"><ellipse cx="450" cy="${P.gy}" rx="370" ry="20" fill="${GL.color}" opacity=".95" filter="url(#b${u})"/>
+      <ellipse cx="450" cy="${P.gy+4}" rx="300" ry="7" fill="${GL.color}" filter="url(#s${u})"/>
+      <ellipse cx="450" cy="${P.gy+40}" rx="330" ry="26" fill="${GL.color}" opacity=".35" filter="url(#b${u})"/></g>`;
+  }
+  if(e.light!=="light_normal"){
+    const [x,y]=P.hl;
+    o+=`<g style="mix-blend-mode:screen"><path d="M${x},${y-6} L887,${y-40} L887,${y+40} L${x},${y+8} Z" fill="url(#bm${u})" filter="url(#s${u})"/>
+      <ellipse cx="${x-12}" cy="${y}" rx="44" ry="16" fill="url(#h${u})"/><ellipse cx="${x-12}" cy="${y}" rx="34" ry="5" fill="${LI.color}" filter="url(#s${u})"/></g>`;
+  }
+  if(e.exhaust!=="exhaust_normal"){
+    const [x,y]=P.ex, hot=e.exhaust==="exhaust_blue"?"#bfe8ff":"#ffe14d";
+    const fl=yy=>`<path d="M${x},${yy-7} C${x-30},${yy-10} ${x-60},${yy-3} ${x-80},${yy} C${x-60},${yy+3} ${x-30},${yy+10} ${x},${yy+7} Z" fill="${EX.color}"/><path d="M${x},${yy-3} C${x-18},${yy-4} ${x-32},${yy-1} ${x-42},${yy} C${x-32},${yy+1} ${x-18},${yy+4} ${x},${yy+3} Z" fill="${hot}"/>`;
+    o+=`<g class="flame" style="mix-blend-mode:screen"><g filter="url(#s${u})">${fl(y)}</g>${fl(y)}${lv>=3?fl(y-12):""}</g>`;
+  }
+  o+=`</svg>`;
+  return `<div class="photo ${opts.still?"":"bob"}"><img src="car_${md==="sports"?"":md+"_"}${col}_${lv}.jpg" alt="Lv${lv}の くるま" draggable="false">${o}</div>`;
+}
+
+/* ========== UI helpers ========== */
+const $=id=>document.getElementById(id);
+function show(id){ document.querySelectorAll(".screen").forEach(x=>x.classList.toggle("on",x.id===id)); window.scrollTo(0,0); }
+const tableLabel=t=> t==="all" ? "ぜんぶ まぜる" : `${t} の だん`;
+
+function nextGoal(){
+  const goals=[...PARTS.filter(p=>p.at>0).map(p=>({at:p.at,label:PART[p.id].name+"（"+CATS.find(c=>c.id===p.cat).name+"）"})),
+               ...MODELS.filter(m=>m.at>0).map(m=>({at:m.at,label:"あたらしい くるま「"+m.name+"」"}))];
+  goals.sort((a,b)=>a.at-b.at);
+  const g=goals.find(x=>x.at>S.lifetime); if(!g) return null;
+  const prev=Math.max(0,...goals.filter(x=>x.at<=S.lifetime).map(x=>x.at));
+  return {...g, prev};
+}
+
+function renderHome(){
+  const st=carStage();
+  $("carTitle").textContent=(S.name||"きみ")+" の "+MODEL[car().model].name;
+  $("pts").textContent=S.lifetime+" pt";
+  $("daily").textContent= S.lastBonus===today() ? "きょうの ボーナス：ゲット！" : "きょうの ボーナス：まだ（+"+DAILY_BONUS+"pt）";
+  $("homeStage").innerHTML=`<span class="pill lv">Lv${st.lv} ${st.name}</span>`+carSVG(car(),st.lv,{uid:"h"});
+  const g=nextGoal();
+  if(g){ $("nextLabel").textContent="つぎ："+g.label; $("nextLeft").textContent="あと "+(g.at-S.lifetime)+" pt";
+    $("nextBar").style.width=Math.round((S.lifetime-g.prev)/(g.at-g.prev)*100)+"%"; }
+  else { $("nextLabel").textContent="ぜんぶ そろった！"; $("nextLeft").textContent=""; $("nextBar").style.width="100%"; }
+  const tb=$("tables"); tb.innerHTML="";
+  const list=[1,2,3,4,5,6,7,8,9,10,11,12,"all"];
+  for(const t of list){
+    const b=document.createElement("button"); if(t==="all") b.className="all";
+    if(String(S.table)===String(t)) b.classList.add("sel");
+    const best=S.best[String(t)];
+    b.innerHTML=(t==="all"?"ぜんぶ":t)+`<span class="best">${best!=null?"ベスト "+best:"&nbsp;"}</span>`;
+    b.onclick=()=>{ SFX.key(); S.table=t; save(); renderHome(); };
+    tb.appendChild(b);
+  }
+  $("soundBtn").textContent=S.sound?"🔊":"🔇";
+}
+
+/* ========== game ========== */
+let G=null;
+const factKey=(a,b)=> Math.min(a,b)+"x"+Math.max(a,b);
+function pickProblem(){
+  const cands=[];
+  if(S.table==="all"){ for(let a=1;a<=12;a++) for(let b=0;b<=12;b++) cands.push([a,b]); }
+  else { for(let b=0;b<=12;b++) cands.push([S.table,b]); }
+  let tot=0; const ws=cands.map(([a,b])=>{ let w=1+(S.miss[factKey(a,b)]||0)*2; if(G&&G.last===a+"x"+b) w=0; tot+=w; return w; });
+  let r=Math.random()*tot;
+  for(let i=0;i<cands.length;i++){ r-=ws[i]; if(r<=0) return cands[i]; }
+  return cands[cands.length-1];
+}
+function startGame(){
+  ac();
+  G={correct:0,wrong:0,missList:[],t0:0,running:false,input:"",lock:false,last:"",lastTick:99,raf:0};
+  $("playTable").textContent=tableLabel(S.table);
+  $("playScore").textContent="せいかい 0";
+  $("timerBar").style.width="100%"; $("timer").classList.remove("hurry"); $("timeLeft").textContent=ROUND_SEC;
+  $("answer").textContent=""; $("fix").textContent=""; $("question").textContent="";
+  show("play");
+  const cnt=$("count"); cnt.style.display="flex"; let n=3; cnt.textContent=n; SFX.go();
+  const iv=setInterval(()=>{ n--; if(n>0){ cnt.textContent=n; SFX.go(); } else { clearInterval(iv); cnt.style.display="none"; SFX.start(); begin(); } },800);
+  G.iv=iv;
+}
+function begin(){ G.running=true; G.t0=performance.now(); nextQ(); loop(); }
+function nextQ(){ const [a,b]=pickProblem(); G.a=a; G.b=b; G.last=a+"x"+b; G.input=""; G.lock=false;
+  $("question").textContent=`${a} × ${b} =`; const an=$("answer"); an.textContent=""; an.className="ans"; $("fix").textContent=""; }
+function loop(){
+  if(!G||!G.running) return;
+  const left=Math.max(0,ROUND_SEC-(performance.now()-G.t0)/1000);
+  $("timerBar").style.width=(left/ROUND_SEC*100)+"%";
+  const sec=Math.ceil(left); $("timeLeft").textContent=sec;
+  if(left<=10) $("timer").classList.add("hurry");
+  if(sec<=5 && sec>0 && sec<G.lastTick){ G.lastTick=sec; SFX.tick(); }
+  if(left<=0){ finish(); return; }
+  G.raf=requestAnimationFrame(loop);
+}
+function press(k){
+  if(!G||!G.running||G.lock) return;
+  if(k==="del"){ G.input=G.input.slice(0,-1); }
+  else if(k==="ok"){ submit(); return; }
+  else if(G.input.length<3){ G.input+=k; SFX.key(); }
+  $("answer").textContent=G.input;
+  if(G.input.length>=String(G.a*G.b).length) submit();
+}
+function submit(){
+  if(G.input==="") { $("fix").textContent="こたえを いれてね"; return; }
+  const right=G.a*G.b, key=factKey(G.a,G.b), an=$("answer");
+  if(Number(G.input)===right){
+    G.correct++; SFX.ok(); S.miss[key]=Math.max(0,(S.miss[key]||0)-1);
+    an.className="ans ok"; $("playScore").textContent="せいかい "+G.correct;
+    G.lock=true; setTimeout(()=>{ if(G&&G.running) nextQ(); },180);
+  } else {
+    G.wrong++; SFX.ng(); S.miss[key]=Math.min(6,(S.miss[key]||0)+2);
+    S.wrongTotal[key]=(S.wrongTotal[key]||0)+1;
+    G.missList.push(`${G.a}×${G.b}=${right}`);
+    an.className="ans ng"; $("fix").textContent=`こたえは ${right}`;
+    G.lock=true; setTimeout(()=>{ if(G&&G.running) nextQ(); },1100);
+  }
+}
+function quit(){ if(G){ clearInterval(G.iv); cancelAnimationFrame(G.raf); G.running=false; } G=null; $("count").style.display="none"; renderHome(); show("home"); }
+
+function finish(){
+  G.running=false; cancelAnimationFrame(G.raf); SFX.end();
+  const beforeLife=S.lifetime, beforeStage=carStage().lv;
+  const tk=String(S.table), prevBest=S.best[tk];
+  let earned=G.correct*PT_PER_CORRECT, lines=[`せいかい ${G.correct}もん × ${PT_PER_CORRECT}pt = ${earned}pt`];
+  let isBest=false;
+  if(G.correct>0 && (prevBest==null || G.correct>prevBest)){ isBest=true; S.best[tk]=G.correct; if(prevBest!=null){ earned+=BEST_BONUS; lines.push(`じこベスト こうしん +${BEST_BONUS}pt`);} }
+  if(S.lastBonus!==today() && G.correct>0){ S.lastBonus=today(); earned+=DAILY_BONUS; lines.push(`きょうの ボーナス +${DAILY_BONUS}pt`); }
+  S.lifetime+=earned; S.points+=earned; car().xp=(car().xp||0)+earned;
+  S.history.push({d:today(),t:tk,c:G.correct,w:G.wrong}); if(S.history.length>3000) S.history=S.history.slice(-3000);
+  // new parts -> auto equip
+  const newParts=PARTS.filter(p=>p.at>beforeLife && p.at<=S.lifetime);
+  for(const p of newParts){ if(p.cat==="color" && !MODEL[car().model].colors.includes(p.id.replace("color_",""))) continue; if(p.cat==="color" && car().model!=="sports") continue; car().equip[p.cat]=p.id; }
+  const newModels=MODELS.filter(m=>m.at>beforeLife && m.at<=S.lifetime);
+  for(const m of newModels) if(!S.cars.some(c=>c.model===m.id)) S.cars.push(newCar(m.id));
+  save();
+  // render result
+  $("resTable").textContent=tableLabel(S.table)+"・1ぷん";
+  $("resScore").textContent=G.correct+" もん";
+  $("resBest").innerHTML= isBest&&prevBest!=null ? `<span class="tag">じこベスト こうしん！（まえ ${prevBest}）</span>` : (isBest ? `<span class="tag">はじめての きろく！</span>` : `<span class="sub">じこベスト ${prevBest}</span>`);
+  $("resPts").innerHTML=`<b style="font-size:20px">+ ${earned} pt ゲット！</b><div class="sub" style="margin-top:4px">${lines.join("<br>")}</div>`;
+  $("resParts").innerHTML=newModels.map(m=>`<div class="newpart pop" style="flex-direction:column;align-items:stretch">あたらしい くるまが とどいた！「${m.name}」<span class="sub">ガレージの「くるま」で のりかえられるよ</span>${carSVG(S.cars.find(c=>c.model===m.id),1,{uid:"n"+m.id,still:true})}</div>`).join("")+newParts.filter(p=>!(p.cat==="color"&&!MODEL[car().model].colors.includes(p.id.replace("color_","")))).map(p=>`<div class="newpart pop"><span class="part" style="padding:0;border:none;background:none"><span class="sw" style="background:${p.color}"></span></span>あたらしい パーツ！ ${CATS.find(c=>c.id===p.cat).name}「${p.name}」</div>`).join("");
+  const uniq=[...new Set(G.missList)];
+  $("resMissCard").style.display=uniq.length?"block":"none";
+  $("resMiss").innerHTML=uniq.map(m=>`<span>${m}</span>`).join("");
+  show("result");
+  if(newParts.length||newModels.length) setTimeout(SFX.unlock,500);
+  const afterStage=carStage().lv;
+  if(afterStage>beforeStage) setTimeout(()=>evolve(beforeStage,afterStage),900);
+  G=null;
+}
+
+/* ========== evolution ========== */
+function evolve(from,to){
+  const ov=$("evo"), st=STAGES[to-1];
+  $("evoSub").style.visibility="visible"; $("evoTitle").textContent=""; $("evoText").textContent=""; $("evoOk").style.display="none";
+  $("evoCar").innerHTML=carSVG(car(),from,{uid:"e",still:true}); $("evoCar").className="car shake";
+  ov.classList.add("on"); SFX.evolve();
+  setTimeout(()=>{ const f=$("flash"); f.classList.remove("go"); void f.offsetWidth; f.classList.add("go");
+    $("evoCar").className="car pop"; $("evoCar").innerHTML=carSVG(car(),to,{uid:"e2"});
+    $("evoSub").style.visibility="hidden"; $("evoTitle").textContent="しんか！ Lv"+st.lv+" "+st.name;
+    $("evoText").textContent=MODEL[car().model].name+"が かっこよく なった！"; $("evoOk").style.display="inline-block"; S.seenStage=to; save(); },1700);
+}
+$("evoOk").onclick=()=>{ $("evo").classList.remove("on"); SFX.engine(); };
+
+/* ========== garage ========== */
+let gCat="car";
+function renderGarage(){
+  const st=carStage();
+  $("gPts").textContent=S.lifetime+" pt";
+  $("garageStage").innerHTML=`<span class="pill lv">Lv${st.lv} ${st.name}</span>`+carSVG(car(),st.lv,{uid:"g"});
+  $("cats").innerHTML=[{id:"car",name:"くるま"},...CATS].map(c=>`<button data-c="${c.id}" class="${c.id===gCat?"sel":""}">${c.name}</button>`).join("");
+  $("cats").querySelectorAll("button").forEach(b=>b.onclick=()=>{ SFX.key(); gCat=b.dataset.c; renderGarage(); });
+  if(gCat==="car"){
+    $("parts").innerHTML=MODELS.map(m=>{
+      const i=S.cars.findIndex(c=>c.model===m.id), have=i>=0, act=have&&i===S.activeCar;
+      const lv=have?carStage(S.cars[i]).lv:0;
+      return `<button class="part ${act?"eq":""} ${have?"":"lock"}" data-m="${m.id}" style="flex-direction:column;align-items:stretch;gap:6px">${have?carSVG(S.cars[i],lv,{uid:"m"+m.id,still:true}):`<div style="aspect-ratio:2/1;border-radius:10px;background:#1b1c20;display:flex;align-items:center;justify-content:center;color:#888;font-size:28px">🔒</div>`}<span><b>${m.name}${have?" Lv"+lv:""}</b><small>${act?"のってる":(have?"タップで のりかえ":m.at+" pt で とどく")}</small></span></button>`;
+    }).join("");
+    $("parts").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+      const i=S.cars.findIndex(c=>c.model===b.dataset.m); if(i<0){ SFX.ng(); return; }
+      S.activeCar=i; save(); SFX.engine(); renderGarage();
+    });
+  } else {
+  $("parts").innerHTML=PARTS.filter(p=>p.cat===gCat && (p.cat!=="color" || MODEL[car().model].colors.includes(p.id.replace("color_","")))).map(p=>{
+    const u=unlocked(p.id), eq=car().equip[p.cat]===p.id;
+    return `<button class="part ${eq?"eq":""} ${u?"":"lock"}" data-p="${p.id}"><span class="sw" style="background:${p.color}"></span><span><b>${u?"":"🔒 "}${p.name}</b><small>${eq?"つけてる":(u?"タップで つける":p.at+" pt で ゲット")}</small></span></button>`;
+  }).join("");
+  $("parts").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+    const p=PART[b.dataset.p]; if(!unlocked(p.id)){ SFX.ng(); return; }
+    car().equip[p.cat]=p.id; save(); SFX.ok(); renderGarage();
+  });
+  }
+  $("evoList").innerHTML="<b style='color:var(--ink)'>しんか</b><br>"+STAGES.map(s=>`${(car().xp||0)>=s.at?"✅":"⬜️"} Lv${s.lv} ${s.name}（この くるまで ${s.at} pt）`).join("<br>");
+}
+
+/* ========== parent ========== */
+function renderParent(){
+  const days=new Set(S.history.map(h=>h.d));
+  const tot=S.history.reduce((a,h)=>a+h.c,0);
+  const td=S.history.filter(h=>h.d===today());
+  $("metrics").innerHTML=`<div class="metric"><b>${days.size}</b><span>れんしゅう した日</span></div><div class="metric"><b>${tot}</b><span>せいかい（ぜんぶ）</span></div><div class="metric"><b>${td.length}</b><span>きょうの 回数</span></div>`;
+  // chart 14 days
+  const arr=[]; for(let i=13;i>=0;i--){ const d=new Date(); d.setDate(d.getDate()-i);
+    const k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    arr.push({k,lab:(d.getMonth()+1)+"/"+d.getDate(),c:S.history.filter(h=>h.d===k).reduce((a,h)=>a+h.c,0)}); }
+  const mx=Math.max(10,...arr.map(a=>a.c)), W=340,H=150,bw=W/14;
+  let svg=`<svg viewBox="0 0 ${W} ${H+22}" style="width:100%;height:auto" role="img" aria-label="14日間のせいかい数">`;
+  arr.forEach((a,i)=>{ const h=Math.round(a.c/mx*(H-18)); const x=i*bw+3;
+    svg+=`<rect x="${x}" y="${H-h}" width="${bw-6}" height="${h}" rx="3" fill="${a.k===today()?"#e0313f":"#1b1b1f"}"/>`;
+    if(a.c) svg+=`<text x="${x+(bw-6)/2}" y="${H-h-4}" font-size="9" text-anchor="middle" fill="#1b1b1f">${a.c}</text>`;
+    if(i%2===1||i===13) svg+=`<text x="${x+(bw-6)/2}" y="${H+14}" font-size="9" text-anchor="middle" fill="#6b6b73">${a.lab}</text>`; });
+  svg+=`<line x1="0" y1="${H}" x2="${W}" y2="${H}" stroke="#ccc"/></svg>`;
+  $("chart").innerHTML=svg;
+  const keys=[1,2,3,4,5,6,7,8,9,10,11,12,"all"].map(String).filter(k=>S.best[k]!=null);
+  $("bestTable").innerHTML= keys.length? keys.map(k=>`<tr><td>${tableLabel(k==="all"?"all":k)}</td><td>${S.best[k]} もん</td></tr>`).join("") : `<tr><td class="sub">まだ きろくが ありません</td><td></td></tr>`;
+  const weak=Object.entries(S.wrongTotal).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  $("weakTable").innerHTML= weak.length? weak.map(([k,v])=>{ const [a,b]=k.split("x").map(Number); return `<tr><td>${a} × ${b} = ${a*b}</td><td>${v} 回</td></tr>`; }).join("") : `<tr><td class="sub">まだ ありません</td><td></td></tr>`;
+  $("nameInput").value=S.name||"";
+}
+/* ========== backup ========== */
+function encodeBk(){ const j=JSON.stringify(S); return "KGP1:"+btoa(unescape(encodeURIComponent(j))); }
+function decodeBk(t){ t=(t||"").trim(); if(!t.startsWith("KGP1:")) throw 0; const o=JSON.parse(decodeURIComponent(escape(atob(t.slice(5))))); if(typeof o!=="object"||!Array.isArray(o.cars)||typeof o.lifetime!=="number") throw 0; return o; }
+$("bkCopy").onclick=async()=>{ const code=encodeBk(); try{ await navigator.clipboard.writeText(code); $("bkMsg").textContent="コピーしました（"+new Date().toLocaleDateString("ja-JP")+" の ひかえ）。メモアプリなどに貼っておいてください。"; }
+  catch(e){ $("bkArea").style.display="block"; $("bkText").value=code; $("bkText").select(); $("bkMsg").textContent="自動コピーできませんでした。下の文字を長押しして コピーしてください。"; } };
+$("bkShow").onclick=()=>{ $("bkArea").style.display="block"; $("bkText").value=""; $("bkMsg").textContent=""; $("bkText").focus(); };
+$("bkCancel").onclick=()=>{ $("bkArea").style.display="none"; $("bkMsg").textContent=""; };
+$("bkLoad").onclick=()=>{ let o; try{ o=decodeBk($("bkText").value); }catch(e){ $("bkMsg").textContent="ひかえの文字が 正しくありません。KGP1: から始まる文字を まるごと 貼りつけてください。"; return; }
+  S=migrate(Object.assign(defaultState(),o)); save(); $("bkArea").style.display="none"; $("bkMsg").textContent="読み込みました（"+S.lifetime+" pt）。"; renderParent(); };
+try{ navigator.storage&&navigator.storage.persist&&navigator.storage.persist(); }catch(e){}
+$("nameInput").addEventListener("input",e=>{ S.name=e.target.value.trim(); save(); });
+
+/* ========== wiring ========== */
+(function buildPad(){
+  const keys=["1","2","3","4","5","6","7","8","9","del","0"];
+  $("pad").innerHTML=keys.map(k=>`<button data-k="${k}" class="${k==="ok"?"ok":k==="del"?"del":""}">${k==="del"?"けす":k==="ok"?"OK":k}</button>`).join("");
+  $("pad").querySelectorAll("button").forEach(b=>b.addEventListener("pointerdown",e=>{ e.preventDefault(); press(b.dataset.k); }));
+})();
+document.addEventListener("keydown",e=>{
+  if(!$("play").classList.contains("on")) return;
+  if(/^[0-9]$/.test(e.key)) press(e.key); else if(e.key==="Backspace") press("del"); else if(e.key==="Enter") press("ok");
+});
+$("startBtn").onclick=startGame;
+$("againBtn").onclick=startGame;
+$("quitBtn").onclick=quit;
+$("homeBtn").onclick=()=>{ renderHome(); show("home"); SFX.engine(); };
+$("garageBtn").onclick=()=>{ SFX.key(); renderGarage(); show("garage"); };
+$("garageBack").onclick=()=>{ renderHome(); show("home"); };
+$("parentBack").onclick=()=>{ renderHome(); show("home"); };
+$("soundBtn").onclick=()=>{ S.sound=!S.sound; save(); renderHome(); if(S.sound){ ac(); SFX.ok(); } };
+(function holdParent(){
+  const b=$("parentBtn"); let t=null;
+  const start=e=>{ e.preventDefault(); b.classList.add("pressing"); t=setTimeout(()=>{ b.classList.remove("pressing"); renderParent(); show("parent"); },1500); };
+  const stop=()=>{ b.classList.remove("pressing"); clearTimeout(t); };
+  b.addEventListener("pointerdown",start); ["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,stop));
+})();
+renderHome();
+</script>
+</body>
+</html>
