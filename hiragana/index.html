@@ -25,10 +25,14 @@ button:focus-visible,textarea:focus-visible{outline:4px solid #1769c2;outline-of
 
 <main id="home" class="view on">
 <style>
-.zoo{position:relative;width:100%;max-width:1240px;margin:0 auto;aspect-ratio:1446/428;overflow:hidden;background:var(--sky)}
+.zoo{position:relative;width:100%;max-width:1240px;margin:0 auto;aspect-ratio:4/3;max-height:56dvh;overflow:hidden;background:var(--sky)}
 .zoo img{width:100%;height:100%;object-fit:cover;display:block}
-.zoo.tall{aspect-ratio:287/123;max-height:46dvh}.zoo.tall .sign{height:24%}#end .zoo.tall{max-height:34dvh}.card{display:block;width:100%;aspect-ratio:1;border-radius:14px;background-repeat:no-repeat}
-.sign{position:absolute;left:2.4%;top:3.2%;width:19.4%;height:33.5%;background:var(--wood);border:clamp(2px,.5vw,6px) solid #4f2a10;border-radius:clamp(6px,1.4vw,18px);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;font-size:clamp(12px,2.5vw,31px)}
+.card{display:block;width:100%;aspect-ratio:1;border-radius:14px;background-repeat:no-repeat}
+.sign{position:absolute;left:12px;top:12px;background:var(--wood);border:4px solid #4f2a10;border-radius:14px;color:#fff;display:flex;flex-direction:column;align-items:center;line-height:1.2;font-size:clamp(17px,2.2vw,26px);padding:5px 14px}
+.zoom{position:absolute;right:12px;bottom:12px;background:rgba(67,38,15,.82);color:#fff;border-radius:14px;padding:4px 14px;font-size:16px}
+#full{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#000}#full img{width:100%;height:100%;object-fit:contain;display:block}
+.leftcol{width:100%}.leftcol .next{margin:14px auto 0;padding:0 16px}
+@media (min-width:900px) and (orientation:landscape){#home.on,#end.on{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);align-items:center;gap:8px;padding:12px 0 12px 16px}#home .zoo,#end .zoo{border-radius:24px;max-height:80dvh}#home .modes{grid-template-columns:repeat(2,minmax(0,1fr))}#home .homebody,#end .homebody{padding:8px 16px}#home .rows{max-width:260px}}
 .sign small{font-size:.58em;color:var(--sun)}
 .homebody{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,2.4vh,24px);padding:16px;max-width:900px;width:100%;margin:0 auto}
 .next{width:100%;max-width:560px;text-align:center}
@@ -40,9 +44,9 @@ button:focus-visible,textarea:focus-visible{outline:4px solid #1769c2;outline-of
 .rows{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
 .rows span{width:42px;height:42px;border-radius:12px;background:var(--card);padding:5px}.rows .lock{opacity:.35}.rows .now{outline:4px solid var(--hot)}
 </style>
-<div class="zoo"><img id="zooimg" alt="どうぶつえん"><div class="sign"><span id="lv"></span><small id="pt"></small></div></div>
+<div class="leftcol"><div class="zoo"><img id="zooimg" alt="どうぶつえん"><div class="sign"><span id="lv"></span><small id="pt"></small></div><button class="zoom" aria-label="えを おおきく みる">おおきく</button></div>
+<div class="next"><div id="nexttxt"></div><div class="bar"><i id="nextbar"></i></div><div id="today" style="font-size:15px;margin-top:4px"></div></div></div>
 <div class="homebody">
-<div class="next"><div id="nexttxt"></div><div class="bar"><i id="nextbar"></i></div><div id="today" style="font-size:15px;margin-top:4px"></div></div>
 <button class="big" id="go">はじめる</button>
 <div class="modes">
 <button data-mode="t"><svg viewBox="0 0 60 60" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M40 8L18 30L40 52" stroke="#cdbb97" stroke-width="9"/><path d="M40 8L18 30L25 37" stroke="#e4511f" stroke-width="9"/></svg>なぞる</button>
@@ -89,16 +93,16 @@ button:focus-visible,textarea:focus-visible{outline:4px solid #1769c2;outline-of
 .new{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}.new figure{margin:0;text-align:center;animation:pop .6s}.new .card{border-radius:24px;border:5px solid var(--sun)}.new figure{width:clamp(96px,20vw,170px)}.new img{width:100%;border-radius:24px;border:5px solid var(--sun);display:block}
 .flash{animation:fl 1.2s}@keyframes fl{0%,30%{filter:brightness(3)}}
 </style>
-<div class="zoo"><img id="endimg" alt="どうぶつえん"><div class="sign"><span id="elv"></span><small id="ept"></small></div></div>
+<div class="leftcol"><div class="zoo"><img id="endimg" alt="どうぶつえん"><div class="sign"><span id="elv"></span><small id="ept"></small></div><button class="zoom" aria-label="えを おおきく みる">おおきく</button></div>
+<div class="next"><div id="endnext"></div><div class="bar"><i id="endbar"></i></div></div></div>
 <div class="homebody"><div style="font-size:32px;text-align:center" id="endtitle"></div><div class="new" id="newani"></div>
-<div class="next"><div id="endnext"></div><div class="bar"><i id="endbar"></i></div></div>
 <div class="foot"><button class="big" id="again">もういちど</button><button class="plain" id="toHome">おわり</button></div></div>
 </main>
 
 <main id="zukan" class="view">
 <style>
 .zk{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:14px;padding:8px 16px 32px;max-width:1000px;margin:0 auto;width:100%}
-.zk button{background:var(--card);border-radius:20px;padding:8px;font-size:16px}.zk img{width:100%;border-radius:14px;display:block;aspect-ratio:1}.scene{width:100%;border-radius:16px;display:block}#zk{max-width:1000px;width:100%;margin:0 auto;padding:0 16px 32px}#zk h2{margin:12px 0 6px}#zk .zk{padding:12px 0}.zk .q .card{filter:brightness(0) opacity(.18)}.zk .q img{filter:brightness(0) opacity(.18)}
+.zk button{background:var(--card);border-radius:20px;padding:8px;font-size:16px}.zk img{width:100%;border-radius:14px;display:block;aspect-ratio:1}.scene{width:min(100%,680px);border-radius:16px;display:block}#zk{max-width:1000px;width:100%;margin:0 auto;padding:0 16px 32px}#zk h2{margin:12px 0 6px}#zk .zk{padding:12px 0}.zk .q .card{filter:brightness(0) opacity(.18)}.zk .q img{filter:brightness(0) opacity(.18)}
 </style>
 <div class="top"><button class="plain" data-home>もどる</button><span style="font-size:24px">ずかん</span><span id="zc"></span></div><div id="zk"></div></main>
 
@@ -122,11 +126,12 @@ table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:6px 4px;
 <h2>やったログ</h2><div id="log"></div>
 <h2>すすみ方</h2><p id="rowtxt" style="margin:0 0 8px"></p><button class="plain" id="unlock">次の行を先に開ける</button>
 <h2>声</h2><p id="voice" style="margin:0"></p>
-<h2>各場所の見本（記録は変わりません）</h2><div id="previews"></div><div class="zoo" id="pvbox" style="margin-top:8px;display:none"><img id="pv" alt="見本"><div class="sign"><span id="pvl"></span></div></div>
+<h2>各場所の見本（記録は変わりません）</h2><div id="previews"></div><div class="zoo" id="pvbox" style="margin-top:8px;display:none"><img id="pv" alt="見本"><div class="sign"><span id="pvl"></span></div><button class="zoom" aria-label="えを おおきく みる">おおきく</button></div>
 <h2>記録の控え</h2><p style="margin:0 0 8px">この文字をメモアプリなどに保存しておくと、記録が消えたときや端末を替えたときに戻せます。</p>
 <textarea id="bk" aria-label="記録の控え"></textarea><div class="foot" style="justify-content:flex-start;margin-top:8px"><button class="plain" id="mk">控えを作る</button><button class="plain" id="rs">控えから戻す</button></div><p id="bkmsg" aria-live="polite"></p>
 <p style="font-size:13px">文字の形と書き順：<a href="https://kanjivg.tagaini.net/">KanjiVG</a>（© Ulrich Apel、CC BY-SA 3.0）</p>
 </div></main>
 
-<script src="kana.js"></script><script src="app.js"></script>
+<dialog id="full" aria-label="おおきな え"><img id="fullimg" alt=""></dialog>
+<script src="kana.js"></script><script src="app.js?v=3"></script>
 </body></html>

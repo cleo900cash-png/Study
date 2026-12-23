@@ -17,17 +17,17 @@ const WORDS = {
 // 形が似ていて まちがえやすい字
 const LOOK = {あ:'お',お:'あ',い:'り',り:'い',き:'さ',さ:'きち',ち:'さ',ぬ:'め',め:'ぬ',ね:'れわ',れ:'ねわ',わ:'ねれ',は:'ほ',ほ:'はま',ま:'ほ',る:'ろ',ろ:'る',く:'へ',へ:'く',た:'に',に:'たこ',こ:'に',つ:'し',し:'つ'};
 const ZOO = [['shika','しか',2],['usagi','うさぎ',2],['risu','りす',2],['zou','ぞう',3],['lion','らいおん',3],['kirin','きりん',4],['shima','しまうま',4],['flam','ふらみんご',4],['panda','ぱんだ',5],['pen','ぺんぎん',5],['koala','こあら',6],['shiro','しろくま',6],['kaba','かば',6],['red','れっさーぱんだ',7],['kawa','かわうそ',7],['wolf','おおかみ',8],['sai','さい',8],['chee','ちーたー',8],['ooha','おおはし',8],['gori','ごりら',9],['inko','いんこ',10],['fuku','ふくろう',10],['tora','とら',10]];
+const VER = '?v=3';   // 画像を差し替えたら数字を上げる（古い絵が残るのを防ぐ）
 // 2つ目からの世界。[名前, 来るレベル] の順番が img/cards_○○.jpg の並び順
 const A2 = (id, list) => list.map(([n,l],i) => [id,n,l,i,list.length]);
 const PLACES = [
   {id:'zoo', n:'どうぶつえん', lv:[0,50,150,300,500,750,1050,1400,1800,2300], ani:ZOO},
-  {id:'aqua', n:'すいぞくかん', lv:[0,60,170,320,510,740,1010,1320,1650,2000], ani:A2('aqua',[['くまのみ',2],['うみがめ',3],['えい',4],['いるか',5],['じんべえざめ',7],['くらげ',8],['さんご',9],['ぺんぎん',10],['たこ',10]])},
-  {id:'sea', n:'うみ', lv:[0,70,190,360,570,820,1110,1440,1800,2200], ani:A2('sea',[['きいろい さかな',2],['くまのみ',3],['うみがめ',4],['いるか',5],['えい',6],['くじら',7],['まんた',7],['さんご',8],['たこ',9],['なんようはぎ',10]])},
-  {id:'sav', n:'さばんな', lv:[0,70,200,380,610,890,1210,1570,1970,2400], ani:A2('sav',[['いんぱら',2],['しまうま',3],['ぞう',4],['らいおん',5],['きりん',6],['さい',8],['かば',8],['ちーたー',9],['ふらみんご',10],['みーあきゃっと',10]])},
-  {id:'mori', n:'もり', lv:[0,80,220,420,670,970,1320,1710,2140,2600], ani:A2('mori',[['うさぎ',2],['しか',3],['きつね',4],['くま',5],['ふくろう',6],['おおかみ',7],['あらいぐま',8],['りす',8],['とり',9],['おおきな しか',9],['きのこ',10]])},
-  {id:'sora', n:'うちゅう', lv:[0,90,250,480,770,1120,1520,1970,2470,3000], ani:A2('sora',[['ちきゅう',2],['つき',2],['かせい',3],['どせい',4],['もくせい',5],['いんせき',6],['ぎんが',6],['うちゅうひこうし',7],['うちゅう すてーしょん',9],['うちゅうせん',9],['たんさしゃ',10]])}];
-const card = a => a.length===3 ? `<img src="img/${a[0]}.jpg" alt="">` : `<span class="card" style="background-image:url(img/cards_${a[0]}.jpg);background-size:${a[4]*100}% 100%;background-position:${a[3]/(a[4]-1)*100}% 0"></span>`;
-const tall = (img, k, l) => img.parentElement.classList.toggle('tall', k>0 && l===10);   // Lv.10 の絵だけ 縦に長い
+  {id:'aqua', n:'すいぞくかん', lv:[0,60,170,320,510,740,1010,1320,1650,2000], ani:A2('aqua',[['くまのみ',2],['うみがめ',3],['えい',4],['いるか',5],['なんようはぎ',6],['じんべえざめ',7],['くらげ',8],['たつのおとしご',8],['さめ',9],['しろいるか',9],['ぺんぎん',10],['たこ',10]])},
+  {id:'sea', n:'うみ', lv:[0,70,190,360,570,820,1110,1440,1800,2200], ani:A2('sea',[['きいろい さかな',2],['くまのみ',3],['うみがめ',4],['いるか',5],['えい',6],['くじら',7],['くらげ',7],['ひとで',8],['まきがい',8],['たからばこ',9],['じんべえざめ',9],['ちんぼつせん',10],['なんようはぎ',10]])},
+  {id:'sav', n:'さばんな', lv:[0,70,200,380,610,890,1210,1570,1970,2400], ani:A2('sav',[['しまうま',2],['きりん',3],['ぞう',4],['らいおん',5],['みーあきゃっと',6],['かわせみ',6],['さい',7],['わし',8],['さいちょう',8],['ちーたー',9],['かば',10],['ふらみんご',10]])},
+  {id:'mori', n:'もり', lv:[0,80,220,420,670,970,1320,1710,2140,2600], ani:A2('mori',[['りす',2],['きのこ',2],['うさぎ',3],['しか',4],['くま',5],['きつね',6],['ふくろう',7],['ちょうちょ',7],['あらいぐま',8],['おおかみ',8],['はりねずみ',9],['きつつき',9],['いのしし',10]])},
+  {id:'sora', n:'うちゅう', lv:[0,90,250,480,770,1120,1520,1970,2470,3000], ani:A2('sora',[['つき',2],['かせい',2],['ちきゅう',3],['うちゅうひこうし',3],['いんせき',4],['もくせい',5],['うちゅう すてーしょん',6],['うちゅうせん',7],['ぎんが',8],['どせい',9],['ながれぼし',9],['ろけっと',10],['じんこうえいせい',10]])}];
+const card = a => a.length===3 ? `<img src="img/${a[0]}.jpg${VER}" alt="">` : `<span class="card" style="background-image:url(img/cards_${a[0]}.jpg${VER});background-size:${a[4]*100}% 100%;background-position:${a[3]/(a[4]-1)*100}% 0"></span>`;
 // よむ・ならべる で使う ことば（濁音などを含まないもの）
 const MORE = [['いえ','🏠'],['くも','☁️'],['ひこうき','✈️'],['ふうせん','🎈'],['たいこ','🥁'],['かみなり','⚡'],['くつした','🧦'],['はさみ','✂️'],['いす','🪑'],['らいおん','🦁'],['さそり','🦂'],['かたつむり','🐌'],['こうもり','🦇'],['わし','🦅'],['にんにく','🧄'],['あひる','🦆'],['とまと','🍅'],['かい','🐚'],['たいよう','☀️'],['ひまわり','🌻'],['かさ','☂️'],['いるか','🐬'],['てんとうむし','🐞'],['おうさま','🤴'],['ゆうれい','👻']];
 const KEY = 'hiragana-zoo-v1', FULL = 20;               // FULL = 1日に満額もらえる問題数
@@ -45,7 +45,7 @@ const C = c => S.ch[c] ||= {t:0,ok:0,ng:0,m:0};      // t=なぞり回数 ok/ng=
 const dkey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const P = () => PLACES[S.st];
 const level = () => P().lv.filter(x => S.sp >= x).length;
-const pic1 = (pl, l) => `img/${pl.id}${l}.jpg`;
+const pic1 = (pl, l) => `img/${pl.id}${l}.jpg${VER}`;
 const nLearned = () => [...ALL].filter(learned).length;
 const today = () => S.days[dkey()] ||= {n:0,ok:0,t:0,l:0,w:0,s:0};
 const left = () => Math.max(0, FULL - (S.days[dkey()]?.f || 0));
@@ -71,7 +71,7 @@ function advance(){ if(level()>=10 && S.st<PLACES.length-1){ S.st++; S.sp=0; sav
 function home(){
   advance();
   try { speechSynthesis.cancel(); } catch {}
-  const l = level(); $('zooimg').src=pic1(P(),l); $('zooimg').alt=P().n; tall($('zooimg'),S.st,l); $('lv').textContent='レベル '+l; $('pt').textContent=S.sp+' ポイント'; $('today').textContent=left()?`きょうの ポイントタイム あと ${left()}もん`:'きょうの ポイントタイムは おしまい。れんしゅうは できるよ';
+  const l = level(); $('zooimg').src=pic1(P(),l); $('zooimg').alt=P().n; $('lv').textContent='レベル '+l; $('pt').textContent=S.sp+' ポイント'; $('today').textContent=left()?`きょうの ポイントタイム あと ${left()}もん`:'きょうの ポイントタイムは おしまい。れんしゅうは できるよ';
   document.querySelector('[data-mode=r]').disabled=readable().length<4; nextInfo('nexttxt','nextbar');
   $('rows').innerHTML = ROWS.map((r,i)=>`<span class="${i>=S.rows?'lock':i===S.rows-1?'now':''}">${glyph(r[0])}</span>`).join('');
   $('sndBtn').textContent = S.snd?'おと あり':'おと なし'; $('sndBtn').setAttribute('aria-pressed',S.snd); show('home');
@@ -174,7 +174,7 @@ function finish(){
   const d0=today(); if(!d0.b){ d0.b=1; S.pt+=20; S.sp+=20; gain+=20; }
   let opened=''; while(S.rows<ROWS.length && [...ROWS[S.rows-1]].every(learned)){ S.rows++; opened=ROWS[S.rows-1][0]; }
   S.log.unshift({at:Date.now(),n:Q.length,ok:okN,s:secs,pt:gain,c:[...new Set(Q.map(q=>q.c))].join('')}); S.log.length=Math.min(S.log.length,60); save();
-  const l=level(), up=l>before, img=$('endimg'); img.classList.remove('flash'); img.src=pic1(P(),l); tall(img,S.st,l); if(up){ void img.offsetWidth; img.classList.add('flash'); }
+  const l=level(), up=l>before, img=$('endimg'); img.classList.remove('flash'); img.src=pic1(P(),l); if(up){ void img.offsetWidth; img.classList.add('flash'); }
   $('elv').textContent='レベル '+l; $('ept').textContent=S.sp+' ポイント';
   const full=up&&l>=10, nx=PLACES[S.st+1]; const news=P().ani.filter(a=>a[2]>before&&a[2]<=l);
   $('endtitle').innerHTML = full?`${P().n} かんせい！${nx?`<br>つぎは ${nx.n}だよ`:''}`:up&&!news.length?'もっと にぎやかに なったよ！':up?'あたらしい なかまが きたよ！':`よく がんばったね！ +${gain}`;
@@ -202,7 +202,7 @@ function parent(){
   $('log').innerHTML=S.log.length?`<table><tr><th>日時</th><th>字</th><th>1回で正解</th><th>時間</th></tr>${S.log.slice(0,10).map(g=>{const d=new Date(+g.at);return `<tr><td>${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}</td><td>${[...String(g.c)].filter(x=>ALL.includes(x)).join('')}</td><td>${+g.ok}/${+g.n}</td><td>${min(+g.s)}</td></tr>`;}).join('')}</table>`:'まだ記録がありません。';
   $('rowtxt').textContent=`今は「${ROWS[S.rows-1][0]}行」まで開いています。行の字をすべて1回なぞり、2回ずつ正解すると、次の行が自動で開きます。`; $('unlock').style.display=S.rows>=ROWS.length?'none':'';
   findVoice(); $('voice').textContent=voice?`日本語の声「${voice.name}」を使っています。`:'この端末では日本語の声が見つかりません。端末の設定で日本語の読み上げの声を追加してください。';
-  $('previews').innerHTML=PLACES.map((pl,k)=>`<div class="previews"><span style="width:100%">${pl.n}</span>${pl.lv.map((_,i)=>`<button data-k="${k}" data-l="${i+1}">${i+1}</button>`).join('')}</div>`).join(''); $('previews').querySelectorAll('button').forEach(b=>b.onclick=()=>{ $('pvbox').style.display=''; $('pv').src=pic1(PLACES[b.dataset.k],b.dataset.l); $('pvl').textContent='レベル '+b.dataset.l; tall($('pv'),+b.dataset.k,+b.dataset.l); });
+  $('previews').innerHTML=PLACES.map((pl,k)=>`<div class="previews"><span style="width:100%">${pl.n}</span>${pl.lv.map((_,i)=>`<button data-k="${k}" data-l="${i+1}">${i+1}</button>`).join('')}</div>`).join(''); $('previews').querySelectorAll('button').forEach(b=>b.onclick=()=>{ $('pvbox').style.display=''; $('pv').src=pic1(PLACES[b.dataset.k],b.dataset.l); $('pvl').textContent='レベル '+b.dataset.l; });
   $('bkmsg').textContent=''; show('parent'); }
 $('unlock').onclick=()=>{ S.rows=Math.min(ROWS.length,S.rows+1); save(); const y=scrollY; parent(); scrollTo(0,y); };
 $('mk').onclick=async()=>{ $('bk').value='HZ1:'+btoa(unescape(encodeURIComponent(JSON.stringify(S)))); try{ await navigator.clipboard.writeText($('bk').value); $('bkmsg').textContent='控えをコピーしました。メモアプリなどに貼り付けて保存してください。'; }catch{ $('bk').focus(); $('bk').select(); $('bkmsg').textContent='上の文字をすべて選んでコピーしてください。'; } };
@@ -221,5 +221,6 @@ $('sndBtn').onclick=()=>{ S.snd=!S.snd; save(); home(); };
 let ht; const pb=$('parentBtn'), off=()=>{ clearTimeout(ht); ht=0; }, on=()=>{ off(); $('hold').textContent='そのまま 長押し…'; ht=setTimeout(()=>{ $('hold').textContent=''; parent(); },1500); };
 pb.onpointerdown=on; pb.onpointerup=pb.onpointerleave=pb.onpointercancel=()=>{ off(); $('hold').textContent='「おうちのひと」は 1.5秒 長押しで開きます'; }; pb.oncontextmenu=e=>e.preventDefault();
 pb.onkeydown=e=>{ if((e.key==='Enter'||e.key===' ')&&!e.repeat) on(); }; pb.onkeyup=off;
+document.querySelectorAll('.zoom').forEach(b=>b.onclick=()=>{ $('fullimg').src=b.parentElement.querySelector('img').src; $('full').showModal(); }); $('full').onclick=()=>$('full').close();
 home();
 }
